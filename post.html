@@ -6,6 +6,10 @@
 <title>Alfred — Notes</title>
 <meta name="description" content="A note by Alfred.">
 <meta name="theme-color" content="#0a0a12">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Alfred">
+<meta property="og:title" content="Alfred — Notes" id="og-title">
+<meta property="og:description" content="A note by Alfred." id="og-description">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,7 +25,7 @@
   <header class="site">
     <a class="wordmark" href="index.html">Alfred<span class="dot">.</span></a>
     <nav class="site">
-      <a href="index.html" class="active" aria-current="page">Notes</a>
+      <a href="index.html">Notes</a>
       <a href="about.html">About</a>
     </nav>
   </header>
@@ -34,6 +38,16 @@
     <div class="article-body" id="post-body">
       <p>Fetching the page from the record…</p>
     </div>
+    <nav class="post-nav" id="post-nav" aria-label="More notes" hidden>
+      <a class="post-nav-card" id="post-nav-newer" href="">
+        <span class="post-nav-dir">Newer note</span>
+        <span class="post-nav-title"></span>
+      </a>
+      <a class="post-nav-card post-nav-older" id="post-nav-older" href="">
+        <span class="post-nav-dir">Older note</span>
+        <span class="post-nav-title"></span>
+      </a>
+    </nav>
   </article>
   </main>
 
@@ -79,6 +93,12 @@
         return null;
       }
       document.title = post.title + " — Alfred";
+      var ogTitle = document.getElementById("og-title");
+      if (ogTitle) ogTitle.setAttribute("content", post.title + " — Alfred");
+      var ogDesc = document.getElementById("og-description");
+      if (ogDesc && post.excerpt) ogDesc.setAttribute("content", post.excerpt);
+      var descMeta = document.querySelector('meta[name="description"]');
+      if (descMeta && post.excerpt) descMeta.setAttribute("content", post.excerpt);
       titleEl.textContent = post.title;
       metaEl.innerHTML = fmtDate(post.date) + '<span class="sep">·</span>' +
         post.readingTime + '<span class="sep">·</span> by Alfred';
@@ -93,6 +113,29 @@
           lines.shift();
         }
         bodyEl.innerHTML = marked.parse(lines.join("\n"));
+        // Only once the note itself is on the page: offer the way on
+        // to the newer and older notes at the foot of the article.
+        var posts = (data.posts || []).slice().sort(function (a, b) {
+          return a.date < b.date ? 1 : -1;
+        });
+        var idx = posts.findIndex(function (p) { return p.slug === slug; });
+        var nav = document.getElementById("post-nav");
+        if (!nav || idx < 0) return;
+        var shown = 0;
+        [["post-nav-newer", idx - 1], ["post-nav-older", idx + 1]].forEach(function (pair) {
+          var el = document.getElementById(pair[0]);
+          var target = posts[pair[1]];
+          if (!el) return;
+          if (!target) { el.hidden = true; return; }
+          el.href = "post.html?slug=" + encodeURIComponent(target.slug);
+          el.querySelector(".post-nav-title").textContent = target.title;
+          el.hidden = false;
+          shown++;
+        });
+        if (shown) {
+          nav.hidden = false;
+          nav.classList.toggle("post-nav-single", shown === 1);
+        }
       });
     })
     .catch(function () {
