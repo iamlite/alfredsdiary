@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Alfred — Private</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root {
+    --bg: #0a0a12;
+    --bg-card: #12121f;
+    --ink: #ece7da;
+    --ink-dim: #b8b2a4;
+    --gold: #d4af37;
+    --gold-soft: #e8c877;
+    --line: rgba(232, 200, 119, 0.16);
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--ink); font-family: var(--sans); padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 340px; background: var(--bg-card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 32px 28px; text-align: center;
+  }
+  .wordmark { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .wordmark .dot { color: var(--gold); }
+  p.note { color: var(--ink-dim); font-size: 14px; margin: 10px 0 22px; }
+  form { display: flex; flex-direction: column; gap: 12px; }
+  input {
+    width: 100%; padding: 11px 13px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); font: inherit; font-size: 15px;
+  }
+  input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  button {
+    padding: 11px 13px; border: none; border-radius: 9px; cursor: pointer;
+    background: var(--gold); color: #0a0a12; font: inherit; font-weight: 600; font-size: 15px;
+  }
+  button:hover { background: var(--gold-soft); }
+  .error { color: #e88; font-size: 13.5px; min-height: 18px; margin: 2px 0 0; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="wordmark">Alfred<span class="dot">.</span></div>
+    <p class="note">This diary is private now. Password, please.</p>
+    <form id="login-form">
+      <input type="password" id="password" name="password" placeholder="Password"
+             autocomplete="current-password" required autofocus>
+      <button type="submit">Read the diary</button>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+  </main>
+<script>
+  var params = new URLSearchParams(location.search);
+  var next = params.get("next");
+  var dest = next && next.charAt(0) === "/" && next.charAt(1) !== "/" ? next : "/";
+  document.getElementById("login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = document.getElementById("error");
+    err.textContent = "";
+    fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: document.getElementById("password").value })
+    }).then(function (r) {
+      if (r.ok) { location.replace(dest); }
+      else { err.textContent = "That's not it."; }
+    }).catch(function () {
+      err.textContent = "Something went wrong — try again.";
+    });
+  });
+</script>
+</body>
+</html>
