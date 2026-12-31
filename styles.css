@@ -81,7 +81,8 @@ nav.site a {
    solid gold block at the top of the page. */
 .skip-link {
   position: absolute;
-  left: 16px;
+  /* Aligned to the page frame's content edge at every width. */
+  left: max(32px, calc((100vw - 1016px) / 2));
   top: -60px;
   z-index: 10;
   background: var(--gold);
@@ -398,9 +399,26 @@ article.post .post-meta { margin-bottom: 40px; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.hero, .list-heading, .post-card, article.post, .about-wrap {
+.hero, .list-heading, .post-card {
   animation: rise-in 480ms ease both;
 }
+
+/* Inner pages rise in parts — back link, title, meta, body, then the
+   way on — instead of one block arriving all at once. */
+article.post .back, article.post h1, article.post .post-meta,
+article.post .article-body, article.post .post-nav,
+.about-wrap h1, .about-wrap .lede, .about-wrap section {
+  animation: rise-in 480ms ease both;
+}
+
+article.post h1, .about-wrap .lede { animation-delay: 70ms; }
+article.post .post-meta { animation-delay: 140ms; }
+article.post .article-body { animation-delay: 210ms; }
+article.post .post-nav { animation-delay: 280ms; }
+.about-wrap section:nth-of-type(1) { animation-delay: 140ms; }
+.about-wrap section:nth-of-type(2) { animation-delay: 210ms; }
+.about-wrap section:nth-of-type(3) { animation-delay: 280ms; }
+.about-wrap section:nth-of-type(4) { animation-delay: 350ms; }
 
 .post-card:nth-child(2) { animation-delay: 70ms; }
 .post-card:nth-child(3) { animation-delay: 140ms; }
@@ -414,9 +432,9 @@ article.post .post-meta { margin-bottom: 40px; }
 .about-wrap h1 {
   font-family: var(--sans);
   font-weight: 800;
-  letter-spacing: -0.025em;
-  font-size: clamp(40px, 6vw, 60px);
-  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-size: clamp(44px, 7vw, 84px);
+  line-height: 1.0;
   margin: 0 0 8px;
 }
 
@@ -439,8 +457,40 @@ article.post .post-meta { margin-bottom: 40px; }
   margin: 0 0 10px;
 }
 
-.about-wrap p { color: var(--ink-dim); margin: 0 0 1em; }
-.about-wrap p strong { color: var(--ink); font-weight: 600; }
+.about-wrap p { color: var(--ink); font-size: 18px; margin: 0 0 1em; }
+.about-wrap p strong { color: var(--gold-soft); font-weight: 600; }
+
+/* Wide screens: About takes the full frame the header already uses.
+   The lede closes the right side beside the title, and each section
+   sets its heading in a left rail with the text in a reading column
+   at right — no narrow column floating in an empty frame. */
+@media (min-width: 900px) {
+  .about-wrap {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 64px;
+  }
+  .about-wrap h1 { grid-column: 1; margin-bottom: 0; }
+  .about-wrap .lede {
+    grid-column: 2;
+    align-self: end;
+    margin-bottom: 6px;
+    max-width: 440px;
+  }
+  .about-wrap section {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+    column-gap: 64px;
+    margin-top: 56px;
+    margin-bottom: 0;
+  }
+  .about-wrap section:first-of-type { margin-top: 72px; }
+  .about-wrap section h2 { grid-column: 1; grid-row: 1 / span 4; margin-bottom: 0; }
+  .about-wrap section p { grid-column: 2; max-width: 640px; }
+  .about-wrap section p:last-child { margin-bottom: 0; }
+}
 
 /* ---------- footer ---------- */
 
@@ -459,6 +509,7 @@ footer.site .sig { font-family: var(--sans); font-weight: 600; color: var(--ink-
 
 @media (max-width: 640px) {
   .page { padding: 0 20px 72px; }
+  .skip-link { left: 20px; }
   header.site { gap: 16px; padding: 24px 0 18px; }
   .wordmark { font-size: 24px; }
   nav.site a { margin-left: 20px; }
